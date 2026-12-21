@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>衣拍即合 StyleSnap AI — 模特實穿 × 平鋪穿搭視覺化</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Noto+Sans+TC:wght@300;400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Editorial Top Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-title">衣拍即合</h1>
+            <span class="brand-en">StyleSnap AI</span>
+          </div>
+          <p class="brand-subtitle">單品穿搭救星 · 模特實穿 × 平鋪穿搭雙視角視覺化</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="pipeline-pill" id="pipelineBadge" title="目前啟用的 AI 分析與生圖引擎">
+          <span class="status-dot status-dot--ready"></span>
+          <span id="pipelineLabel">免金鑰視覺分析 → 實穿 &amp; 平鋪雙圖</span>
+        </div>
+
+        <button type="button" class="btn btn-outline" id="demoBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+          <span>一鍵體驗範例</span>
+        </button>
+
+        <button type="button" class="btn btn-mode" id="openApiModalBtn">
+          <span class="status-dot status-dot--ready" id="apiStatusDot"></span>
+          <span id="apiBtnText">免金鑰模式</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Editorial Intro Banner -->
+    <div class="intro-bar">
+      <div>
+        <p class="eyebrow">AI FASHION STYLIST · MODEL LOOKBOOK + FLAT-LAY STUDIO</p>
+        <h2 class="hero-heading">上傳一件單品，同時生成「模特實穿圖」＋「平鋪穿搭圖」與 3 套建議</h2>
+      </div>
+      <div class="intro-chip">
+        <span class="status-dot status-dot--accent"></span>
+        <span>自動偵測雙色與條紋紋理 · 選填 Gemini API 可解鎖原圖直穿高畫質生圖</span>
+      </div>
+    </div>
+
+    <!-- Main 2-Column Workspace -->
+    <div class="workspace-grid">
+      <!-- LEFT COLUMN: Input Panel -->
+      <section class="card input-panel">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">STEP 01 · STYLING BRIEF</span>
+            <h3 class="section-title">單品與穿搭條件設定</h3>
+          </div>
+          <span class="meta-hint">照片或文字皆可</span>
+        </div>
+
+        <!-- Upload Dropzone -->
+        <div class="field-group">
+          <label class="field-label">
+            上傳單品照片 <span class="label-sub">（自動抽色＋偵測橫條紋／格紋／素色）</span>
+          </label>
+          <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" hidden />
+
+          <div class="dropzone" id="dropzone" role="button" tabindex="0">
+            <div class="dropzone-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <p class="dropzone-title">拖曳衣服照片到此處，或<span class="link-accent">點擊選擇檔案</span></p>
+            <p class="dropzone-hint">系統會自動辨識主副色票與條紋／格紋紋理，還原單品細節</p>
+          </div>
+
+          <!-- Uploaded Preview -->
+          <div class="preview-box hidden" id="previewBox">
+            <div class="preview-stage">
+              <img id="previewImg" alt="已上傳的單品預覽" />
+              <button type="button" class="icon-close-btn" id="removeImageBtn" aria-label="移除照片">✕</button>
+            </div>
+            <div class="preview-meta">
+              <div class="preview-info">
+                <p class="preview-filename" id="previewFileName"></p>
+                <div class="swatch-row" id="extractedSwatches"></div>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline" id="replaceImageBtn">更換照片</button>
+            </div>
+          </div>
+
+          <p class="inline-error hidden" id="uploadError"></p>
+        </div>
+
+        <!-- Garment Category + Pattern/Cut -->
+        <div class="field-row-2">
+          <div class="field-group">
+            <label for="garmentType" class="field-label">單品類型</label>
+            <select id="garmentType" class="form-control">
+              <option value="圓領針織套頭毛衣">圓領針織套頭毛衣</option>
+              <option value="排釦針織開襟衫">排釦針織開襟衫</option>
+              <option value="襯衫／罩衫">襯衫／罩衫</option>
+              <option value="T恤／大學T／衛衣">T恤／大學T／衛衣</option>
+              <option value="西裝外套／大衣／風衣">西裝外套／大衣／風衣</option>
+              <option value="牛仔褲／西裝長褲">牛仔褲／西裝長褲</option>
+              <option value="半身裙／百褶裙">半身裙／百褶裙</option>
+              <option value="連身洋裝">連身洋裝</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="garmentPattern" class="field-label">花色紋理 <span class="label-sub">（自動偵測／可微調）</span></label>
+            <select id="garmentPattern" class="form-control">
+              <option value="素色簡約">素色簡約</option>
+              <option value="雙色橫條紋">雙色橫條紋</option>
+              <option value="細直條紋">細直條紋</option>
+              <option value="經典格紋">經典格紋</option>
+              <option value="雙色拼接撞色">雙色拼接撞色</option>
+              <option value="印花／圖案款">印花／圖案款</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="garmentDesc" class="field-label">
+            單品細節補充 <span class="label-sub">（選填，寫得越具體生圖越像）</span>
+          </label>
+          <input
+            type="text"
+            id="garmentDesc"
+            class="form-control"
+            placeholder="如：米白配深藍橫條紋、深藍螺紋領口袖口、微寬鬆版型..."
+          />
+        </div>
+
+        <!-- Model Gender + Occasion -->
+        <div class="field-row-2">
+          <div class="field-group">
+            <label for="modelPersona" class="field-label">實穿模特風格</label>
+            <select id="modelPersona" class="form-control">
+              <option value="女性模特" selected>女性模特（韓日系質感）</option>
+              <option value="男性模特">男性模特（韓日系質感）</option>
+              <option value="中性風格模特">中性風格（Unisex）</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="occasionSelect" class="field-label">出席場合</label>
+            <select id="occasionSelect" class="form-control">
+              <option value="日常上課/通勤" selected>日常上課/通勤</option>
+              <option value="咖啡廳/看展約會">咖啡廳/看展約會</option>
+              <option value="正式面試/簡報">正式面試/簡報</option>
+              <option value="朋友聚餐/派對">朋友聚餐/派對</option>
+              <option value="戶外踏青/旅遊">戶外踏青/旅遊</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row-2">
+          <div class="field-group">
+            <label for="weatherSelect" class="field-label">天氣與季節</label>
+            <select id="weatherSelect" class="form-control">
+              <option value="炎熱夏天 (28°C以上)">炎熱夏天 (28°C以上)</option>
+              <option value="微涼春秋 (18-25°C)">微涼春秋 (18-25°C)</option>
+              <option value="寒冷冬天 (15°C以下)" selected>寒冷冬天 (15°C以下)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="styleSelect" class="field-label">期望風格</label>
+            <select id="styleSelect" class="form-control">
+              <option value="韓系簡約" selected>韓系簡約</option>
+              <option value="日系文青">日系文青</option>
+              <option value="美式街頭">美式街頭</option>
+              <option value="知性俐落">知性俐落</option>
+              <option value="甜美休閒">甜美休閒</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Extra Notes -->
+        <div class="field-group">
+          <label for="extraNotes" class="field-label">
+            額外需求 <span class="label-sub">（選填）</span>
+          </label>
+          <textarea
+            id="extraNotes"
+            rows="2"
+            class="form-control textarea"
+            placeholder="例如：不想穿裙子、希望顯瘦、想搭白色球鞋..."
+          ></textarea>
+          <div class="chip-list" id="extraChips">
+            <button type="button" class="chip" data-chip="不想穿裙子">+ 不想穿裙子</button>
+            <button type="button" class="chip" data-chip="希望顯瘦">+ 希望顯瘦</button>
+            <button type="button" class="chip" data-chip="想搭白色球鞋">+ 想搭白色球鞋</button>
+            <button type="button" class="chip" data-chip="偏好大地色系">+ 偏好大地色系</button>
+            <button type="button" class="chip" data-chip="方便長時間走路">+ 方便長時間走路</button>
+          </div>
+        </div>
+
+        <div class="alert-error hidden" id="formError"></div>
+
+        <button type="button" class="btn btn-primary btn-full" id="generateBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+          <span id="generateBtnText">生成實穿圖＋平鋪圖與 3 套建議</span>
+        </button>
+
+        <!-- Multi-stage progress -->
+        <div class="progress-box hidden" id="progressBox">
+          <div class="progress-step" id="progStep1">
+            <span class="step-indicator"></span>
+            <span>步驟 1：辨識單品雙色與紋理，規劃 3 套場合穿搭方案...</span>
+          </div>
+          <div class="progress-step" id="progStep2">
+            <span class="step-indicator"></span>
+            <span>步驟 2：開始繪製高質感「模特實穿圖」與「平鋪穿搭圖」...</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Result Panel -->
+      <section class="result-column">
+        <!-- Empty Editorial Canvas -->
+        <div class="card empty-canvas" id="emptyState">
+          <div class="empty-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          </div>
+          <span class="eyebrow">DUAL-VIEW EDITORIAL LOOKBOOK</span>
+          <h3 class="empty-title">模特實穿 × 平鋪穿搭雙視角展示區</h3>
+          <p class="empty-desc">
+            上傳單品照片後，系統會先精準抽取單品主副雙色與條紋／格紋紋理，規劃 3 套專屬搭配建議，並提供<strong>「模特全身實穿圖」</strong>與<strong>「雜誌平鋪穿搭圖」</strong>雙視角視覺參考！
+          </p>
+
+          <div class="steps-preview">
+            <div class="step-card">
+              <span class="step-num">01</span>
+              <h4>雙色與紋理辨識</h4>
+              <p>精準辨識主副配色與橫條紋／格紋，不再走鐘</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">02</span>
+              <h4>模特實穿＋平鋪雙圖</h4>
+              <p>同時看清全身比例上身效果與單品平鋪組合</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">03</span>
+              <h4>原圖直穿進階升級</h4>
+              <p>選填 Gemini API Key 更可用原單品直穿繪製</p>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-outline-dark" id="emptyDemoBtn">
+            點此預覽「深藍條紋毛衣」範例報告
+          </button>
+        </div>
+
+        <!-- Populated Results Container -->
+        <div class="result-stack hidden" id="resultContent">
+          <!-- Outfit Set Switcher Tabs (3 Sets) -->
+          <div class="look-tabs-wrap">
+            <div class="look-tabs" id="lookTabs" role="tablist"></div>
+          </div>
+
+          <!-- 1. Dual Visual Showcase Card (Model Lookbook + Flat-lay) -->
+          <article class="card visual-card">
+            <div class="card-header-row">
+              <div>
+                <div class="eyebrow-row">
+                  <span class="eyebrow">DUAL VISUAL LOOKBOOK</span>
+                  <span class="badge badge-demo hidden" id="demoBadge">範例預覽</span>
+                </div>
+                <h3 class="section-title">模特實穿圖 × 平鋪穿搭圖</h3>
+              </div>
+              <div class="tag-group">
+                <span class="tag" id="resOccasionTag"></span>
+                <span class="tag" id="resStyleTag"></span>
+                <span class="tag tag-accent" id="resImageEngineTag">Pollinations · Flux</span>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <div class="dual-visual-grid">
+                <!-- Left: Model Wearing Photo (3:4 Portrait) -->
+                <div class="visual-pane">
+                  <div class="pane-head">
+                    <span class="pane-badge">01 · 模特實穿參考（Model）</span>
+                    <div class="pane-actions">
+                      <button type="button" class="btn btn-xs btn-outline" id="regenModelBtn">重新生成</button>
+                      <button type="button" class="btn btn-xs btn-primary-sm" id="downloadModelBtn" disabled>下載</button>
+                    </div>
+                  </div>
+                  <div class="visual-frame visual-frame--portrait">
+                    <div class="flatlay-overlay skeleton-shimmer" id="modelLoadingOverlay">
+                      <div class="spinner-ring"></div>
+                      <p class="overlay-title">正在繪製模特全身實穿圖...</p>
+                      <p class="overlay-sub">還原單品配色與版型，呈現自然棚拍上身比例</p>
+                    </div>
+                    <div class="flatlay-overlay flatlay-error hidden" id="modelErrorOverlay">
+                      <p class="overlay-title">實穿圖繪製失敗</p>
+                      <p class="overlay-sub" id="modelErrorDetail">點擊下方按鈕重新請求模特實穿圖。</p>
+                      <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+                        <button type="button" class="btn btn-primary btn-sm" id="retryModelBtn">重新載入實穿圖</button>
+                        <button type="button" class="btn btn-outline btn-sm hidden" id="fallbackModelBtn">改用免費 Flux 繪製</button>
+                      </div>
+                    </div>
+                    <img id="modelImg" class="flatlay-img" alt="AI 模特實穿穿搭參考圖" />
+
+                    <div class="source-inset hidden" id="sourceInset">
+                      <img id="sourceInsetImg" alt="原始上傳單品" />
+                      <div>
+                        <span class="inset-label">ORIGINAL</span>
+                        <p class="inset-text">原單品</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right: Flat-lay Styling Board (Instant Exact-Garment Editorial Board + Optional AI Redraw) -->
+                <div class="visual-pane">
+                  <div class="pane-head">
+                    <span class="pane-badge pane-badge--flatlay">02 · 平鋪穿搭圖（Flat-lay）</span>
+                    <div class="pane-actions">
+                      <button type="button" class="btn btn-xs btn-outline" id="useBoardFlatlayBtn" title="切換回 100% 保留原衣實照的雜誌平鋪圖卡">原衣圖卡</button>
+                      <button type="button" class="btn btn-xs btn-outline" id="regenFlatlayBtn" title="使用 AI 文生圖重繪平鋪圖">AI 重繪</button>
+                      <button type="button" class="btn btn-xs btn-primary-sm" id="downloadFlatlayBtn" disabled>下載</button>
+                    </div>
+                  </div>
+                  <div class="visual-frame visual-frame--portrait">
+                    <div class="flatlay-overlay flatlay-standby hidden" id="flatlayStandbyOverlay">
+                      <div class="standby-icon">🧺</div>
+                      <p class="overlay-title" id="flatlayStandbyTitle">準備繪製平鋪穿搭圖</p>
+                      <p class="overlay-sub" id="flatlayStandbySub">正在合成原單品平鋪穿搭圖卡...</p>
+                      <button type="button" class="btn btn-primary btn-sm" id="triggerFlatlayNowBtn">立即繪製 AI 平鋪圖</button>
+                    </div>
+
+                    <div class="flatlay-overlay skeleton-shimmer hidden" id="flatlayLoadingOverlay">
+                      <div class="spinner-ring"></div>
+                      <p class="overlay-title">正在繪製平鋪穿搭圖...</p>
+                      <p class="overlay-sub">單一連續木質背景、對齊本套穿搭單品</p>
+                    </div>
+
+                    <div class="flatlay-overlay flatlay-error hidden" id="flatlayErrorOverlay">
+                      <p class="overlay-title">AI 平鋪圖繪製失敗</p>
+                      <p class="overlay-sub" id="flatlayErrorDetail">免費生圖節點忙碌中，可改回原單品平鋪圖卡。</p>
+                      <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+                        <button type="button" class="btn btn-primary btn-sm" id="retryFlatlayBtn">重試 AI 平鋪圖</button>
+                        <button type="button" class="btn btn-outline btn-sm" id="fallbackFlatlayBtn">改回原單品平鋪板</button>
+                      </div>
+                    </div>
+
+                    <img id="flatlayImg" class="flatlay-img" alt="平鋪穿搭參考圖" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="visual-toolbar">
+                <div class="toolbar-left">
+                  <button type="button" class="btn btn-sm btn-ghost hidden" id="toggleInsetBtn">隱藏原單品角標</button>
+                  <span class="meta-hint" id="resWeatherLabel"></span>
+                </div>
+                <p class="meta-hint toolbar-tip" id="imageEngineTip">
+                  提示：免金鑰模式使用 Pollinations 免費節點（約 45 秒/張），若填入 Google Gemini API Key 即可啟用「原圖直穿」超高還原度雙圖同時生成！
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2. Stylist Report Card -->
+          <article class="card report-card">
+            <div class="section-head">
+              <div>
+                <span class="eyebrow">STYLIST EDITORIAL REPORT</span>
+                <h3 class="section-title" id="reportSetTitle">AI 造型師穿搭分析報告</h3>
+              </div>
+              <span class="mono-pill" id="resModelBadge"></span>
+            </div>
+
+            <!-- Item Analysis + Color Swatches -->
+            <div class="analysis-box">
+              <div class="box-label">單品視覺分析（Image-to-Text）</div>
+              <p class="analysis-text" id="resItemAnalysis"></p>
+              <div class="swatch-row swatch-row--lg hidden" id="resColorSwatches"></div>
+            </div>
+
+            <!-- 3-Column Outfit Checklist -->
+            <div class="items-section">
+              <h4 class="sub-heading">建議搭配清單</h4>
+              <div class="outfit-grid">
+                <div class="outfit-item-card">
+                  <div class="outfit-item-head">
+                    <span class="item-icon">👕</span>
+                    <span>上下身與外搭</span>
+                  </div>
+                  <p id="resTopBottom"></p>
+                </div>
+                <div class="outfit-item-card">
+                  <div class="outfit-item-head">
+                    <span class="item-icon">👞</span>
+                    <span>推薦鞋款</span>
+                  </div>
+                  <p id="resShoes"></p>
+                </div>
+                <div class="outfit-item-card">
+                  <div class="outfit-item-head">
+                    <span class="item-icon">👜</span>
+                    <span>包包與飾品</span>
+                  </div>
+                  <p id="resAccessories"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Color & Occasion Logic + Styling Tips -->
+            <div class="logic-grid">
+              <div class="logic-box">
+                <div class="box-label">配色與場合邏輯</div>
+                <p id="resColorLogic"></p>
+              </div>
+              <div class="tips-box">
+                <div class="box-label">造型師穿法小技巧（Styling Tips）</div>
+                <p id="resStylingTips"></p>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3. Developer Evidence Accordion -->
+          <article class="card evidence-card">
+            <button type="button" class="accordion-trigger" id="evidenceToggle" aria-expanded="false">
+              <div>
+                <h4 class="accordion-title">查看模型生成細節（實穿／平鋪 Prompt 與 JSON 輸出）</h4>
+                <p class="accordion-sub">專題報告開發佐證：展開檢視兩組英文生圖提示詞與原始結構化 JSON</p>
+              </div>
+              <span class="accordion-arrow" id="evidenceArrow">▾</span>
+            </button>
+
+            <div class="accordion-body hidden" id="evidenceBody">
+              <div class="provenance-tags" id="provenanceTags"></div>
+
+              <div class="code-block-group">
+                <div class="code-head">
+                  <span>01 · 模特實穿圖英文提示詞（model_image_prompt）</span>
+                  <button type="button" class="btn btn-xs btn-outline" id="copyModelPromptBtn">複製實穿 Prompt</button>
+                </div>
+                <pre class="code-box code-box--light" id="resModelPrompt"></pre>
+              </div>
+
+              <div class="code-block-group">
+                <div class="code-head">
+                  <span>02 · 平鋪穿搭圖英文提示詞（flatlay_image_prompt）</span>
+                  <button type="button" class="btn btn-xs btn-outline" id="copyFlatlayPromptBtn">複製平鋪 Prompt</button>
+                </div>
+                <pre class="code-box code-box--light" id="resFlatlayPrompt"></pre>
+              </div>
+
+              <div class="code-block-group">
+                <div class="code-head">
+                  <span>模型產出的結構化 JSON 輸出</span>
+                  <button type="button" class="btn btn-xs btn-outline" id="copyJsonBtn">複製 JSON</button>
+                </div>
+                <pre class="code-box code-box--dark" id="resRawJson"></pre>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <!-- History Lookbook Strip -->
+    <section class="card history-section hidden" id="historySection">
+      <div class="history-head">
+        <div>
+          <h3 class="section-title">穿搭歷史紀錄（Lookbook）</h3>
+          <p class="meta-hint" id="historyCountText">點擊縮圖可快速切換比較不同場合的穿搭結果</p>
+        </div>
+        <button type="button" class="btn btn-sm btn-danger-ghost" id="clearHistoryBtn">清除全部</button>
+      </div>
+      <div class="history-strip" id="historyStrip"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>衣拍即合 StyleSnap AI · 模特實穿 × 平鋪穿搭雙視角視覺化（免建置純靜態架構，支援雙擊開啟與 GitHub Pages 直接部署）</p>
+  </footer>
+
+  <!-- Optional API Settings Modal -->
+  <div class="modal-backdrop hidden" id="apiModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="modalTitle">AI 模型與畫質升級設定（選填）</h3>
+          <p class="meta-hint">預設已啟用「免金鑰模式」；填入免費 Google Gemini API Key 可解鎖原圖直穿超高畫質！</p>
+        </div>
+        <button type="button" class="icon-close-plain" id="closeApiModalBtn" aria-label="關閉">✕</button>
+      </div>
+
+      <form id="apiForm" class="modal-body">
+        <div class="info-callout">
+          <strong>兩種模式比較：</strong><br />
+          • <strong>免金鑰模式（預設）</strong>：Canvas 雙色與條紋偵測 ＋ 免費 Pollinations AI 文字與 Flux 繪圖（約 45 秒冷卻）。<br />
+          • <strong>Gemini API 模式（選填）</strong>：使用 <code>gemini-4-hydrogen</code> 精準看圖，並可開啟 <code>gemini-nano-banana-2.1</code> <strong>直接參照你上傳的原圖繪製模特實穿與平鋪圖</strong>，還原度與畫質大幅提升！
+        </div>
+
+        <div class="field-group">
+          <div class="label-between">
+            <label for="apiKeyInput" class="field-label">Google Gemini API Key（選填）</label>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="link-accent-sm">前往 AI Studio 免費申請 ↗</a>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <input
+              type="password"
+              id="apiKeyInput"
+              class="form-control mono-input"
+              placeholder="留空即使用免金鑰模式；貼上 AIza... 啟用 Gemini 原圖直穿"
+              autocomplete="off"
+            />
+            <button type="button" class="btn btn-sm btn-outline" id="testApiKeyBtn" style="flex-shrink:0;">測試連線</button>
+          </div>
+          <p class="meta-hint" id="apiTestStatus" style="margin-top:6px;">金鑰只保存在本機瀏覽器 <code>localStorage</code>，絕不會寫死在程式碼中。</p>
+        </div>
+
+        <div class="field-row-2">
+          <div class="field-group">
+            <label for="geminiModelSelect" class="field-label">看圖分析模型</label>
+            <select id="geminiModelSelect" class="form-control">
+              <option value="gemini-4-hydrogen">gemini-4-hydrogen（推薦預設）</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（極速輕量）</option>
+              <option value="gemini-4-argon">gemini-4-argon（進階推理）</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="imageEngineSelect" class="field-label">生圖引擎（填入 Key 時可選）</label>
+            <select id="imageEngineSelect" class="form-control">
+              <option value="gemini-nano-banana-2.1">Gemini Nano Banana 2.1（原圖直穿高畫質）</option>
+              <option value="pollinations">Pollinations.ai Flux（免費免額度）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-sm btn-danger-ghost" id="clearApiKeyBtn">切換回免金鑰模式</button>
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-sm btn-outline" id="cancelApiModalBtn">取消</button>
+            <button type="submit" class="btn btn-sm btn-primary">儲存設定</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
